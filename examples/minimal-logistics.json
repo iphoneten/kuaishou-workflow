@@ -1,0 +1,15 @@
+{
+  "title": "物流工作流测试片",
+  "slug": "logistics-minimal-test",
+  "visuals_module": "logistics_visuals",
+  "visual_theme": "logistics",
+  "accent": "#C63D32",
+  "caption": "仅用于工作流链路演练，未发布。原创动画示意，AI配音，不代表现场实拍。",
+  "source_registry": [],
+  "shots": [
+    {"scene": "parcel_network", "headline": "一件包裹的旅程", "eyebrow": "工作流演练",
+     "sentences": ["一件包裹。"], "sources": [], "source_note": "原创网络示意"},
+    {"scene": "logistics_outro", "headline": "向劳动者致敬", "eyebrow": "工作流演练",
+     "sentences": ["关注我不迷路。"], "sources": [], "source_note": "原创动画示意 · AI配音"}
+  ]
+}

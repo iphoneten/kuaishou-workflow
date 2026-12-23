@@ -1,0 +1,31 @@
+name: 工作流优化
+description: 提出一个可测试的接缝改进
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: 要改变的行为
+      description: 说明当前行为、期望行为和影响的模块；一次关注一个主要变量。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 描述会失败的回归测试、真实小尺寸合成或只读验证方式。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 当前证据与限制
+      description: 只提交脱敏结果，不上传账号数据、浏览器state、token或私人路径。
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 安全边界
+      options:
+        - label: 不削弱人工审核、单次提交和精确回读闸门
+          required: true
+        - label: 不包含凭证或账号私有数据
+          required: true

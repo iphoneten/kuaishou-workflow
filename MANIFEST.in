@@ -1,0 +1,8 @@
+include README.md LICENSE CHANGELOG.md CONTRIBUTING.md SECURITY.md
+recursive-include skills *.md *.py
+recursive-include examples *.json
+recursive-include docs *.md
+recursive-include scripts *.py
+prune runs
+prune .local
+global-exclude *.local.json *.mp4 *.mp3 *.wav *.aiff *.pyc

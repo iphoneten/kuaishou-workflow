@@ -1,0 +1,45 @@
+{
+  "title": "一件包裹的旅程",
+  "slug": "parcel-demo",
+  "visuals_module": "logistics_visuals",
+  "visual_theme": "logistics",
+  "accent": "#C63D32",
+  "eyebrow_color": "#C63D32",
+  "source_footer": "原创动画示意",
+  "caption": "一件包裹的旅程，用原创动画看寄递网络和劳动者的交接。\n#原创动画 #物流 #知识解说\n画面为示意，AI配音，不代表现场实拍。",
+  "source_registry": [],
+  "shots": [
+    {
+      "scene": "parcel_network",
+      "headline": "一件包裹的旅程",
+      "eyebrow": "从一张网络示意图说起",
+      "sentences": ["这是一张寄递网络示意图。", "城市、县城和乡村，通过这些线条连接起来。"],
+      "sources": [],
+      "source_note": "原创网络示意 · 非真实线路地图"
+    },
+    {
+      "scene": "scan_code",
+      "headline": "看懂扫描动作",
+      "eyebrow": "动画里，光束扫过面单",
+      "sentences": ["光束从面单上扫过，信息屏逐步点亮。"],
+      "sources": [],
+      "source_note": "动画动作示意 · 不代表设备实测"
+    },
+    {
+      "scene": "cross_belt",
+      "headline": "小车走，包裹横向送",
+      "eyebrow": "看动画里的两个方向",
+      "sentences": ["小车沿主线前行，包裹横向进入格口。"],
+      "sources": [],
+      "source_note": "分拣动作示意 · 非现场实拍"
+    },
+    {
+      "scene": "logistics_outro",
+      "headline": "向劳动者致敬",
+      "eyebrow": "从一件包裹看一次交接",
+      "sentences": ["快递员把包裹交到接件人手中。", "关注我不迷路。"],
+      "sources": [],
+      "source_note": "原创动画示意 · AI配音"
+    }
+  ]
+}

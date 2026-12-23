@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kuaishou-workflow"
+version = "0.1.0"
+description = "Review-gated original short-video workflow for Hermes Agent"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["Pillow>=10,<13", "numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+edge = ["edge-tts>=6.1,<8"]
+publish = ["playwright>=1.50,<2"]
+dev = ["build>=1,<2", "ruff>=0.9,<1"]
+
+[project.scripts]
+kw = "kuaishou_workflow.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
