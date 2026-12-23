@@ -80,6 +80,12 @@ python3 ${HERMES_SKILL_DIR}/scripts/kw.py --repo <仓库目录> run \
 
 GitHub只提交代码、示例、技能、测试和文档；排除`runs/`、媒体、账号快照、登录态、凭证和本地配置。创建或改变仓库可见性必须用户授权，私有默认。安装技能不创建cron，也不自动发布。
 
+提交到GitHub的具体步骤（本机已验证）：
+1. **认清哪个是仓库。** 要提交的是技能配置`kuaishou_workflow.repository`指向的独立Git仓库（当前为`Projects/kuaishou-workflow`）；桌面`kuaishou-pipeline`只是旧散装脚本目录，不是Git仓库，不要提交它。
+2. **隐私扫描。** 运行`python3 scripts/scan_repository.py --staged`（git-index范围，**不接收位置参数**），`passed:true`且`findings:[]`才允许提交；再`git status --porcelain`确认无未暂存stray（密钥/登录态）混入。
+3. **本地提交后交remote给用户。** 用户偏好自己`git remote add origin`并推送（或认证就绪后由agent推送）；agent默认只准备本地提交，不擅自建仓、不改可见性、不代绑remote。
+4. **提交前核对加载版与仓库版技能是否分叉。** `install_skill.py`只做仓库→Hermes单向部署；直接改Hermes副本（`skill_manage`）不会回写仓库。提交Git前先`diff`两处`SKILL.md`与`scripts/kw.py`，不一致就把Hermes版覆盖回`skills/kuaishou-workflow/`再提交，否则GitHub永远带旧技能。
+
 ## 验证完成的标准
 
 真实CLI产出可解码视频，清单锁定本条所有路径，QA含真实技术结果，人工检查如实标明，测试全过；Git提交经隐私扫描和独立审查。远程GitHub和快手结果都要读取准确目标后才能称成功。未进行远程操作就直接报告未进行。
