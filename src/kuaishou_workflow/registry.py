@@ -4,10 +4,12 @@ import importlib
 APPROVED_VISUALS = {
     "explain_visuals": "down_jacket",
     "logistics_visuals": "logistics",
+    "enso_visuals": "enso_winter",
 }
 _PACKAGE_MODULES = {
     ("explain_visuals", "down_jacket"): "kuaishou_workflow.visuals.down_jacket",
     ("logistics_visuals", "logistics"): "kuaishou_workflow.visuals.logistics",
+    ("enso_visuals", "enso_winter"): "kuaishou_workflow.visuals.enso_winter",
 }
 
 

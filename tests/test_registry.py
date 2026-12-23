@@ -15,14 +15,16 @@ class RegistryTests(unittest.TestCase):
         registry = self.registry()
         self.assertEqual(registry.APPROVED_VISUALS, {
             "explain_visuals": "down_jacket", "logistics_visuals": "logistics",
+            "enso_visuals": "enso_winter",
         })
         self.assertTrue(callable(getattr(registry, "load_visuals", None)), "缺少画面白名单加载器")
+        expected_scenes = {"down_jacket": 6, "logistics": 6, "enso_winter": 5}
         for legacy, theme in registry.APPROVED_VISUALS.items():
             with self.subTest(legacy=legacy, theme=theme):
                 module = registry.load_visuals(legacy, theme)
                 self.assertEqual(module.__name__, "kuaishou_workflow.visuals." + theme)
                 self.assertTrue(callable(module.render_scene))
-                self.assertEqual(len(module.SCENES), 6)
+                self.assertEqual(len(module.SCENES), expected_scenes[theme])
 
     def test_unknown_or_mismatched_tokens_never_reach_python_import(self):
         registry = self.registry()

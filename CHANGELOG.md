@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+新增厄尔尼诺×寒潮气象科普主题，并修复发布腿在真实快手页面的两处适配问题。
+
+- 新增`enso_visuals/enso_winter`视觉主题（5镜：暖水异常、暖湿气流、冷暖对冲、今冬预测、片尾），注册第三对主题，配套13项新测试。
+- 发布腿登录检查：真实发布页把封面/预览区的小遮罩（`_masks*` CSS Modules类）误判为验证挑战，导致`verification_required`。现仅精确排除该前缀，其他含mask的类（课程遮罩、captcha/verify）仍计入挑战；等待条件从“任意非unconfirmed”收紧为稳定终态（authenticated/needs_login），加载过渡的瞬态挑战不再卡死发布。
+- 发布腿作品回读：平台把标题与完整正文合在title行且正文多行渲染为空格连接，精确标题/正文匹配失败。改为字面精确前缀匹配（“标题 正文”匹配、纯尾随空格不匹配）+ 空白规范化后的正文逐词比较。
+
 同步已加载技能到仓库副本，消除本地Hermes技能目录与`skills/kuaishou-workflow`的漂移。
 
 - 技能文档新增GitHub提交流程：先确认`kuaishou_workflow.repository`指向的独立仓库（桌面旧脚本目录不是Git仓库），再按git-index范围运行隐私扫描，本地提交后remote绑定交给用户。

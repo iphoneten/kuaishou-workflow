@@ -99,11 +99,21 @@ _LOGIN_JS = r"""() => { /* kuaishou:login */
       style.position === 'absolute' && style.zIndex === '1' &&
       box.width > 0 && box.width <= 200 && box.height > 0 && box.height <= 80;
   };
+  // 发布页有 CSS Modules 布局装饰：封面/视频预览区的小遮罩，类名以前缀
+  // _masks 开头（_masks-wrapper_* 为 relative 的小元素，_masks_* 位于视频
+  // 预览组件内）。它们是正常页面部件，不是验证弹窗。只精确排除这个前缀，
+  // 其他含 mask 的类名（含 course mask、captcha/verify 遮罩）仍计入挑战。
+  const layoutMask = e => {
+    const tokens = (((e.getAttribute?.('class') || '') + ' ' + (e.id || '')).trim())
+      .split(/\s+/).filter(Boolean);
+    return tokens.some(token => token.startsWith('_masks'));
+  };
   const challengeComponent = Array.from(document.querySelectorAll(
     '[role="dialog"],[aria-modal="true"],[class*="captcha"],[id*="captcha"],' +
     '[class*="verify"],[id*="verify"],[class*="security"],[id*="security"],' +
     '[class*="slider"],[id*="slider"],[class*="mask"],[id*="mask"],' +
-    '[class*="overlay"],[id*="overlay"]')).some(e => visible(e) && !knownFullscreenLoader(e) && !courseImageMask(e));
+    '[class*="overlay"],[id*="overlay"]')).some(e => visible(e) && !knownFullscreenLoader(e) &&
+    !courseImageMask(e) && !layoutMask(e));
   const vw = document.documentElement?.clientWidth || globalThis.innerWidth || 0;
   const vh = document.documentElement?.clientHeight || globalThis.innerHeight || 0;
   const unknownOverlay = vw > 0 && vh > 0 && Array.from(document.querySelectorAll('div')).some(e => {
@@ -278,10 +288,30 @@ class KuaishouClient:
         from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
         try:
-            page.wait_for_function("(" + _LOGIN_JS + ")().reason !== 'unconfirmed'", timeout=self.timeout_s * 1000)
+            # 只接受稳定终态：authenticated 或明确 needs_login。发布页是子应用，
+            # 加载过渡期的遮罩会被误判为挑战（verification_required）；瞬态消解后
+            # 才是真状态。真实验证闸门会持续 verification_required，等待超时后
+            # 由下方如实上报，不会被跳过。
+            page.wait_for_function(
+                "(function(){return ['authenticated','needs_login']"
+                ".includes((" + _LOGIN_JS + ")().reason);})()",
+                timeout=self.timeout_s * 1000)
         except PlaywrightTimeout:
             pass
         evidence = page.evaluate(_LOGIN_JS)
+        # 稳定终态后立即回读：若仍不是终态（加载过渡期的瞬态挑战），
+        # 再次等到真认证态后重读。真实验证闸门会持续存在，等待超时后
+        # 仍如实上报，闸门不被跳过。
+        for _ in range(3):
+            if evidence["reason"] in ("authenticated", "needs_login"):
+                break
+            try:
+                page.wait_for_function(
+                    "(function(){return (" + _LOGIN_JS + ").logged_in === true;})()",
+                    timeout=self.timeout_s * 1000)
+            except PlaywrightTimeout:
+                pass
+            evidence = page.evaluate(_LOGIN_JS)
         return {"logged_in": evidence["logged_in"], "reason": evidence["reason"],
                 "challenge": evidence["challenge"], "checked_at": _utc_now()}
 
@@ -488,10 +518,40 @@ class KuaishouClient:
             except PlaywrightTimeout:
                 pass
             cards = page.evaluate(_WORKS_JS)
-            matches = [row for row in cards if (row.get("text") or "").replace("\r\n", "\n").split("\n", 1)[0] == title]
+            # 平台卡片把标题与完整正文合在 title 行：测试环境为“标题\n正文”，
+            # 真实平台为“标题 正文”（内联 span 无换行）。用精确前缀匹配兼容
+            # 两者——标题必须等于首行或以“标题+空格”开头，防止误匹配其他作品。
+            def _row_text(row):
+                return (row.get("text") or "").replace("\r\n", "\n")
+
+            def _row_matches_title(row):
+                first = _row_text(row).split("\n", 1)[0]
+                if first == title:
+                    return True
+                if first.startswith(title + " "):
+                    # 标题后必须还有非空格内容（“标题 正文”匹配，
+                    # 纯尾随空格的“标题 ”不匹配，保持字面精确）。
+                    return bool(first[len(title):].lstrip())
+                return False
+
+            def _row_caption(row):
+                text = _row_text(row)
+                first = text.split("\n", 1)[0]
+                if first == title:
+                    rest = text[len(title):]
+                    return rest[1:] if rest.startswith("\n") else rest
+                if first.startswith(title + " "):
+                    return first[len(title):].lstrip()
+                return row.get("caption") or text
+
+            matches = [row for row in cards if _row_matches_title(row)]
             if caption is not None:
-                expected = _canonical(_caption_text(title, caption))
-                matches = [row for row in matches if _canonical(_caption_text(title, row.get("caption") or row["text"])) == expected]
+                # 平台把完整正文的多行渲染成空格连接（内联 span 无换行），
+                # 而 _canonical 保留换行结构。改为空白规范化后按内容词序
+                # 精确比较：仍要求正文逐词完全一致，只忽略空白差异。
+                expected = " ".join(_caption_text(title, caption).split())
+                matches = [row for row in matches
+                           if " ".join(_caption_text(title, _row_caption(row)).split()) == expected]
             if not matches:
                 detail = "；完整正文不符" if caption is not None else ""
                 raise WorkNotFoundError("未找到准确作品（当前未筛选列表" + detail + "）：" + title)
