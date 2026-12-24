@@ -5,11 +5,15 @@ APPROVED_VISUALS = {
     "explain_visuals": "down_jacket",
     "logistics_visuals": "logistics",
     "enso_visuals": "enso_winter",
+    "sky_visuals": "sky_colors",
+    "straw_visuals": "straw_refraction",
 }
 _PACKAGE_MODULES = {
     ("explain_visuals", "down_jacket"): "kuaishou_workflow.visuals.down_jacket",
     ("logistics_visuals", "logistics"): "kuaishou_workflow.visuals.logistics",
     ("enso_visuals", "enso_winter"): "kuaishou_workflow.visuals.enso_winter",
+    ("sky_visuals", "sky_colors"): "kuaishou_workflow.visuals.sky_colors",
+    ("straw_visuals", "straw_refraction"): "kuaishou_workflow.visuals.straw_refraction",
 }
 
 

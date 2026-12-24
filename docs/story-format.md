@@ -6,6 +6,9 @@
 
 - `explain_visuals` / `down_jacket`：羽绒服。
 - `logistics_visuals` / `logistics`：物流。
+- `enso_visuals` / `enso_winter`：厄尔尼诺与寒潮，5镜。
+- `sky_visuals` / `sky_colors`：蓝天与日落的散射过程，6镜。
+- `straw_visuals` / `straw_refraction`：吸管与折射，6镜。
 
 每镜包含`scene`、`headline`、非空短句数组`sentences`，可包含`eyebrow`、`sources`与`source_note`。不强制固定镜数，但至少两镜。末句保留“关注我不迷路”。`accent`、`eyebrow_color`与水印是可选视觉设置，不替代内容变化。
 

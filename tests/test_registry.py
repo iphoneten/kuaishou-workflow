@@ -16,9 +16,12 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(registry.APPROVED_VISUALS, {
             "explain_visuals": "down_jacket", "logistics_visuals": "logistics",
             "enso_visuals": "enso_winter",
+            "sky_visuals": "sky_colors",
+            "straw_visuals": "straw_refraction",
         })
         self.assertTrue(callable(getattr(registry, "load_visuals", None)), "缺少画面白名单加载器")
-        expected_scenes = {"down_jacket": 6, "logistics": 6, "enso_winter": 5}
+        expected_scenes = {"down_jacket": 6, "logistics": 6, "enso_winter": 5,
+                           "sky_colors": 6, "straw_refraction": 6}
         for legacy, theme in registry.APPROVED_VISUALS.items():
             with self.subTest(legacy=legacy, theme=theme):
                 module = registry.load_visuals(legacy, theme)
